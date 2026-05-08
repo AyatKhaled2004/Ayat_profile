@@ -112,54 +112,63 @@ nav {
 .fixed-job {
     color: var(--text);
     white-space: nowrap;
-}
-
-.dynamic-jobs {
-    height: 1.2em;
-    /* نفس ارتفاع الخط */
-    overflow: hidden;
-    color: var(--primary);
-    font-weight: 700;
-    display: flex;
-    flex-direction: column;
-}
-
-.dynamic-jobs span {
+}.dynamic-jobs span {
     display: block;
-    height: 1.2em;
-    line-height: 1.2em;
-    /* يضمن توسيط الكلمة داخل الارتفاع المحدد */
-    animation: slideVertical 10s infinite;
+    color: #38bdf8;
+    font-weight: 600;
+    position: absolute;
+    top: 100%;
+    opacity: 0;
+    /* قللنا الوقت الإجمالي لـ 4 ثواني عشان الإيقاع كله يبقى أسرع */
+    animation: slideVertical 4s infinite;
 }
 
-/* الأنميشن الخاص بالتبديل الرأسي */
+/* توزيع التوقيت بفرق ثانية واحدة بين كل كلمة */
+.dynamic-jobs span:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.dynamic-jobs span:nth-child(2) {
+    animation-delay: 1s;
+}
+
+.dynamic-jobs span:nth-child(3) {
+    animation-delay: 2s;
+}
+
+.dynamic-jobs span:nth-child(4) {
+    animation-delay: 3s;
+}
+
 @keyframes slideVertical {
-
-    0%,
-    20% {
-        transform: translateY(0);
+    0% {
+        top: 100%;
+        opacity: 0;
     }
 
-    25%,
-    45% {
-        transform: translateY(-1.2em);
+    /* بتنط في مكانها في لمح البصر */
+    3% {
+        top: 0;
+        opacity: 1;
     }
 
-    50%,
-    70% {
-        transform: translateY(-2.4em);
+    /* بتفضل ثابتة وقت كافي للقراءة السريعة فقط */
+    18% {
+        top: 0;
+        opacity: 1;
     }
 
-    75%,
-    95% {
-        transform: translateY(-3.6em);
+    /* بتختفي وتطلع لفوق بسرعة جداً */
+    22% {
+        top: -100%;
+        opacity: 0;
     }
 
     100% {
-        transform: translateY(0);
+        top: -100%;
+        opacity: 0;
     }
 }
-
 /* لضمان التنسيق في الموبايل */
 @media (max-width: 768px) {
     .job-title-wrapper {
@@ -266,7 +275,94 @@ nav {
     border-radius: 20px;
     font-weight: 600;
 }
+.job-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* المسافة بين Professional والكلمة اللي بعدها */
+    font-size: 2rem;
+    font-family: sans-serif;
+}
 
+.static-text {
+    color: #ffffff; /* لون كلمة Professional */
+}
+
+.dynamic-jobs {
+    position: relative;
+    height: 40px; /* تأكدي أن الارتفاع مناسب لحجم الخط */
+    overflow: hidden; /* أهم خاصية عشان الكلمات متظهرش فوق بعضها */
+    width: 250px; /* وسعنا العرض عشان AI Engineer تاخد راحتها */
+}
+.hero-text {
+    font-size: 32px;
+    font-weight: 700;
+    color: white;
+    display: flex;
+    /* بيجبرهم يبقوا في سطر واحد */
+    align-items: center;
+    /* بيخلي الكلمتين سنتر واحد */
+    gap: 12px;
+    /* مسافة ثابتة بينهم */
+}
+
+.line-container {
+    display: flex;
+    align-items: center;
+    /* دي اللي بتظبط المحاذاة عمودياً */
+    font-size: 32px;
+    font-weight: bold;
+    color: white;
+}
+
+.scroll-area {
+    height: 40px;
+    /* نفس طول الخط */
+    overflow: hidden;
+    margin-left: 10px;
+}
+
+.scroll-box {
+    display: flex;
+    flex-direction: column;
+    animation: moveUp 6s infinite ease-in-out;
+}
+
+.scroll-box span {
+    height: 40px;
+    /* لازم نفس الـ height بتاع الـ area */
+    display: flex;
+    align-items: center;
+    /* عشان الكلمة تبقى في نص الـ 40px */
+    color: #38bdf8;
+    white-space: nowrap;
+}
+
+@keyframes moveUp {
+
+    0%,
+    20% {
+        transform: translateY(0);
+    }
+
+    25%,
+    45% {
+        transform: translateY(-40px);
+    }
+
+    50%,
+    70% {
+        transform: translateY(-80px);
+    }
+
+    75%,
+    95% {
+        transform: translateY(-120px);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
 /* المشاريع */
 .projects-grid {
     display: grid;
