@@ -1,89 +1,83 @@
-// 1. Typing Effect
-const myName = "Ayat Khaled 👋";
-let i = 0;
-function type() {
-    const typingElement = document.getElementById("typing-text");
-    if (typingElement && i < myName.length) {
-        typingElement.innerHTML += myName.charAt(i);
-        i++;
-        setTimeout(type, 150);
-    }
-}
+const $ = id => document.getElementById(id);
 
-// 2. Dark/Light Mode Switcher (المطور)
-const themeBtn = document.getElementById("theme-toggle");
-const body = document.body;
-
-const toggleTheme = () => {
-    if (body.classList.contains("dark-theme")) {
-        body.classList.replace("dark-theme", "light-theme");
-        themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
-        localStorage.setItem("theme", "light");
-    } else {
-        body.classList.replace("light-theme", "dark-theme");
-        themeBtn.innerHTML = '<i class="fas fa-moon"></i>';
-        localStorage.setItem("theme", "dark");
-    }
+// Theme
+const setTheme = theme => {
+    document.body.className = theme + '-theme';
+    $('theme-toggle').innerHTML = `<i class="fas fa-${theme === 'light' ? 'sun' : 'moon'}"></i>`;
+    try { localStorage.setItem('theme', theme); } catch (e) {}
 };
+$('theme-toggle').onclick = () =>
+    setTheme(document.body.classList.contains('dark-theme') ? 'light' : 'dark');
+try { setTheme(localStorage.getItem('theme') || 'dark'); } catch (e) {}
 
-themeBtn.onclick = toggleTheme;
+// Skills
+// Skills
+const dev = name => `devicon-${name}`;
+const fa = name => `fas fa-${name}`;
+const skills = {
+    'AI & Data Science': [[dev('python-plain'),'Python'], [dev('numpy-original'),'NumPy'], [dev('pandas-original'),'Pandas'], [dev('scikitlearn-plain'),'Scikit-learn'], [dev('tensorflow-original'),'TensorFlow'], [dev('pytorch-original'),'PyTorch']],
+    'Backend': [[dev('fastapi-plain'),'FastAPI'], [fa('plug'),'REST APIs'], [fa('link'),'API Integration'], [dev('mysql-original'),'SQL']],
+    'Deployment & MLOps': [[dev('docker-plain'),'Docker'], [fa('gears'),'GitHub Actions'], [fa('chart-line'),'MLflow'], [fa('code-branch'),'DVC']],
+    'Generative AI': [[fa('brain'),'LLMs'], [fa('face-smile'),'Hugging Face'], [fa('gem'),'Gemini'], [fa('microchip'),'Ollama']],
+    'RAG & AI Agents': [[fa('link'),'LangChain'], [fa('diagram-project'),'LangGraph'], [fa('database'),'Qdrant'], [fa('magnifying-glass'),'FAISS'], [fa('vector-square'),'Sentence Transformers']],
+    'Programming & Tools': [[dev('cplusplus-plain'),'C++'], [dev('javascript-plain'),'JavaScript'], [dev('git-plain'),'Git']]
+};
+$('skill-grid').innerHTML = Object.entries(skills).map(([name, list]) => `
+    <div class="card"><h3>${name}</h3><div class="icons">
+    ${list.map(([icon, label]) => `<span><i class="${icon}"></i>${label}</span>`).join('')}
+    </div></div>`).join('');
+// Projects
+const gh = 'https://github.com/AyatKhaled2004/';
+const img = id => `https://images.unsplash.com/photo-${id}?w=500`;
+const projects = [
+    { title: 'Therapisto', icon: 'brain', desc: 'RAG assistant for mental health education, grounded in PubMed Central research. Educational only, not a substitute for professional care.', tech: 'LangGraph, Qdrant, Gemini, Ollama, Tavily', link: gh + 'Therapisto' },
+    { title: 'Hair & Skin Care Assistant (In Progress)', icon: 'robot', desc: 'Conversational agent built on product data from Shopify feeds. Semantic search and tool calling in development.', tech: 'LangChain, FAISS, Sentence Transformers, Llama', link: gh + 'hybrid-rag-agent-memory' },
+    { title: 'Bangalore House Price Predictor', icon: 'house', desc: 'End-to-end ML app with a REST API, web interface, experiment tracking and CI/CD.', tech: 'Scikit-learn, FastAPI, Streamlit, MLflow, DVC, Docker', link: gh + 'MLOPS_Practical_Implementation' },
+    { title: 'AI Text Summarizer', icon: 'file-lines', desc: 'Web app that turns long text into concise summaries.', tech: 'T5, PyTorch, Hugging Face, Gradio', link: gh + 'Speech_Summarization_system' },    { title: 'Bank Fraud Detection', image: img('1563986768609-322da13575f3'), desc: 'Detects fraudulent transactions using PCA and voting classifiers.', tech: 'Scikit-learn, Gradio', link: gh + 'Fraud-Detection-With-Gradio-UI' },
+    { title: 'NLP Reviews Analysis', image: img('1555066931-4365d14bab8c'), desc: 'Sentiment analysis of customer reviews.', tech: 'NLP', link: gh + 'ML-with-NLP-use-case' },
+    { title: 'Book Recommendation', image: img('1507842217343-583bb7270b66'), desc: 'Recommends books based on user preferences.', tech: 'Machine Learning', link: gh + 'Book_Recommended_System' }
+];
+$('project-grid').innerHTML = projects.map(p => `
+    <div class="card">
+        ${p.image ? `<img class="cover" src="${p.image}" alt="">` : `<div class="cover"><i class="fas fa-${p.icon}"></i></div>`}
+        <h3>${p.title}</h3><p>${p.desc}</p><span class="tag">${p.tech}</span>
+        ${p.link ? `<a class="btn" href="${p.link}" target="_blank">Repository</a>` : ''}
+    </div>`).join('');
 
-// 3. تحميل الوضع المفضل عند فتح الصفحة
-const savedTheme = localStorage.getItem("theme");
-if (savedTheme === "light") {
-    body.classList.replace("dark-theme", "light-theme");
-    themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
-}
-
-// 4. عرض الشهادات (دمجت لك البيانات في قائمة واحدة عشان التكرار)
-const certificates = [
-    { title: "Data Science Specialist", org: "GDG On Campus x ITI", date: "05/2026", cat: "Data Science", link: "https://drive.google.com/file/d/1tfDuYZLVuL0Nr9_Wbaz6ejZaoz9TOx5b/view?usp=sharing" },
-    { title: "Full Stack Web Dev", org: "ITI", date: "2025", cat: "PHP/Laravel", link: "#" },
-    { title: "Mobile App Engineer", org: "NTI Scholarship", date: "27/3/2025", cat: "Flutter", link: "https://drive.google.com/file/d/1uP_On6OAS6OMGElu810NtdQ5BeGM2y9O/view?usp=sharing" },
-    { title: "Technical Instructor", org: "IEEE Zagazig University", date: "20/4/2025", cat: "Leadership", link: "https://drive.google.com/file/d/1nLs-9-byafwQXOdz9x8Pds0WqHs3xNZO/view?usp=sharing" },
-    { title: "1st Place - Flutter", org: "Ramadan Competition", date: "1/3/2025", cat: "Achievement", link: "https://drive.google.com/file/d/1SYVnR-HiB0Od6-yAl6mCiyG9dg7r0qxY/view?usp=sharing" },
-    { title: "1st Place - Web Dev", org: "University Challenge", date: "19/5/2022", cat: "Award", link: "https://drive.google.com/file/d/1ksUICZyuW6DotnFjG3k5cue3ve3oyc80/view?usp=sharing" }
+// Certificates: [title, organization, Google Drive file id]
+// const certificates = [
+    ['Data Science Specialist', 'GDG On Campus x ITI', '05/2026', '1tfDuYZLVuL0Nr9_Wbaz6ejZaoz9TOx5b'],
+    ['Technical Instructor', 'IEEE Zagazig University', '20/4/2025', '1nLs-9-byafwQXOdz9x8Pds0WqHs3xNZO'],
+    ['Mobile App Engineer', 'NTI Scholarship', '27/3/2025', '1uP_On6OAS6OMGElu810NtdQ5BeGM2y9O'],
+    ['1st Place - Flutter', 'Ramadan Competition', '1/3/2025', '1SYVnR-HiB0Od6-yAl6mCiyG9dg7r0qxY'],
+    ['Full Stack Web Development Using PHP', 'ITI', '2025'],
+    ['1st Place - Web Dev', 'University Challenge', '19/5/2022', '1ksUICZyuW6DotnFjG3k5cue3ve3oyc80'],
+    ['HCIA-AI V4.0 Course', 'Huawei ICT Academy'],
+    ['Data Science & AI', 'Mansoura Robotics Club'],
+    ['Cloud Computing', 'GDG On-Campus Zagazig'],
+    ['Web Development Diploma', 'Creativa Innovation Hub'],
+    ['Fundamentals of Web Application Development', 'MCIT']
+;
+const art = [
+    // Therapisto: chat bubble with a heart
+    '<path d="M55 18h90v52H95l-22 16V70H55z"/><path d="M100 60C70 42 85 24 100 37c15-13 30 5 0 23z"/>',
+    // Hair & skin care: dropper bottle and leaf
+    '<path d="M70 38h36v50H70zM78 38V26h20v12M82 26V14h12v12M70 56h36M70 72h36"/><path d="M122 82c-2-30 15-42 34-40 2 25-12 40-34 40l22-26"/>',
+    // House price: house and rising chart
+    '<path d="M35 52l35-30 35 30M45 46v40h50V46M62 86V64h16v22"/><path d="M118 86V68M136 86V54M154 86V38M115 48l40-30M140 18h15v15"/>',
+    // Summarizer: long page to short page
+    '<path d="M35 14h50v72H35zM45 28h30M45 40h30M45 52h30M45 64h30M45 76h20M94 50h22M108 42l9 8-9 8M125 28h42v44h-42zM134 42h24M134 56h16"/>',
+    // Fraud detection: card and shield
+    '<path d="M30 26h100v60H30zM30 42h100M42 68h30"/><path d="M142 30l26 9v18c0 18-12 28-26 33-14-5-26-15-26-33V39zM131 59l8 8 15-16"/>',
+    // Reviews: smiling and unhappy faces
+    '<circle cx="65" cy="50" r="30"/><circle cx="135" cy="50" r="30"/><path d="M54 40h2M74 40h2M50 58q15 16 30 0M124 40h2M144 40h2M120 68q15-16 30 0"/>',
+    // Books
+    '<path d="M50 20h22v66H50zM76 32h20v54H76zM106 30l21-6 17 61-21 6zM35 90h135M50 34h22M76 46h20"/>'
 ];
 
-const renderCerts = () => {
-    const container = document.getElementById('cert-grid');
-    if (!container) return;
-    
-    container.innerHTML = certificates.map(cert => `
-        <div class="cert-card reveal">
-            <div class="card-header">
-                <span style="font-size: 20px;">📜</span>
-                <span class="date-tag">${cert.date}</span>
-            </div>
-            <h3 class="cert-title">${cert.title}</h3>
-            <p class="cert-org">${cert.org}</p>
-            <span class="category-tag">${cert.cat}</span>
-            <a href="${cert.link}" target="_blank" class="view-btn">View Certificate ↗</a>
-        </div>
-    `).join('');
-};
-
-// 5. Scroll Reveal Configuration
-const initScrollReveal = () => {
-    const sr = ScrollReveal({
-        distance: '50px',
-        duration: 1000,
-        easing: 'ease-in-out',
-        origin: 'bottom',
-        interval: 200
-    });
-
-    sr.reveal('.reveal');
-    sr.reveal('.contact-wrapper', { delay: 200 });
-    sr.reveal('.method-item', { origin: 'left', interval: 150 });
-    sr.reveal('.social-card', { origin: 'right', interval: 150 });
-};
-
-// تشغيل كل شيء عند تحميل الصفحة
-window.onload = () => {
-    type();
-    renderCerts();
-    initScrollReveal();
-};
-// ضيفي ده جوه الجزء بتاع ScrollReveal في ملف script.js
-sr.reveal('.about-card', { interval: 200, origin: 'bottom' });
+document.querySelectorAll('#project-grid .card').forEach((card, i) => {
+    const cover = document.createElement('div');
+    cover.className = 'cover';
+    cover.innerHTML = `<svg viewBox="0 0 200 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${art[i]}</svg>`;
+    card.querySelector('.cover').replaceWith(cover);
+});
